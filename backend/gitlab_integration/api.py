@@ -1,5 +1,6 @@
-﻿from fastapi import APIRouter, HTTPException
+﻿from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+from gitlab_integration.auth import verify_api_key
 
 from gitlab_integration.client import (
     get_merge_request,
@@ -19,7 +20,7 @@ from gitlab_integration.review_agent import create_consolidated_review
 from gitlab_integration.adaptive_risk_model import adaptive_risk_model
 
 
-router = APIRouter(prefix="/api/gitlab", tags=["GitLab MR Review"])
+router = APIRouter(prefix="/api/gitlab", tags=["GitLab MR Review"], dependencies=[Depends(verify_api_key)])
 
 
 class MergeRequestRequest(BaseModel):

@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useState } from 'react'
 import './App.css'
 
@@ -38,7 +38,7 @@ function App() {
     setMrReport(null)
 
     try {
-      const response = await fetch(`${API_URL}/api/gitlab/review`, {
+      const response = await fetch(`/api/gitlab/review`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -224,25 +224,25 @@ function App() {
         <section className="stats-grid">
           <div className="stat-card">
             <div className="stat-top"><span>Total findings</span><span className="stat-icon purple">?</span></div>
-            <div className="stat-number">{serverStats ? serverStats.total_findings : '—'}</div>
+            <div className="stat-number">{serverStats ? serverStats.total_findings : 'â€”'}</div>
             <div className="stat-foot">Findings across saved scans</div>
           </div>
 
           <div className="stat-card">
             <div className="stat-top"><span>Critical</span><span className="stat-icon red">!</span></div>
-            <div className="stat-number">{serverStats ? serverStats.critical : '—'}</div>
+            <div className="stat-number">{serverStats ? serverStats.critical : 'â€”'}</div>
             <div className="stat-foot">Latest scan: critical findings</div>
           </div>
 
           <div className="stat-card">
             <div className="stat-top"><span>High severity</span><span className="stat-icon orange">?</span></div>
-            <div className="stat-number">{serverStats ? serverStats.high : '—'}</div>
+            <div className="stat-number">{serverStats ? serverStats.high : 'â€”'}</div>
             <div className="stat-foot">Latest scan: high findings</div>
           </div>
 
           <div className="stat-card">
             <div className="stat-top"><span>Medium severity</span><span className="stat-icon yellow">?</span></div>
-            <div className="stat-number">{serverStats ? serverStats.medium : '—'}</div>
+            <div className="stat-number">{serverStats ? serverStats.medium : 'â€”'}</div>
             <div className="stat-foot">Latest scan: medium findings</div>
           </div>
         </section>
@@ -281,7 +281,7 @@ function App() {
           </div>
 
           <div className="editor-footer">
-            <span>{code.split('\n').length} lines <span className="footer-separator">•</span> {language.toUpperCase()}</span>
+            <span>{code.split('\n').length} lines <span className="footer-separator">â€¢</span> {language.toUpperCase()}</span>
             <span>Rule-based security analysis</span>
           </div>
 
@@ -559,7 +559,7 @@ function App() {
                 <div className="eyebrow">SAVED SCAN REPORT</div>
                 <h2>Scan #{selectedScan.scan.id} Details</h2>
                 <p>
-                  {selectedScan.scan.language.toUpperCase()} · {selectedScan.scan.scanned_at}
+                  {selectedScan.scan.language.toUpperCase()} Â· {selectedScan.scan.scanned_at}
                 </p>
               </div>
 
@@ -568,7 +568,7 @@ function App() {
                 className="view-details-btn"
                 onClick={closeScanDetails}
               >
-                Close ×
+                Close Ã—
               </button>
             </div>
 
@@ -622,7 +622,7 @@ function App() {
         )}
 
         <footer className="footer">
-          <span>© 2026 SECUREFLOW AI</span>
+          <span>Â© 2026 SECUREFLOW AI</span>
           <span>Built for safer code reviews.</span>
         </footer>
       </main>
