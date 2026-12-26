@@ -1,5 +1,5 @@
-﻿fastapi
-uvicorn[standard]
-pydantic
-python-dotenv
-river
+﻿fastapi==0.168.5
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+python-dotenv==1.2.5
+river==0.27.0

@@ -1,8 +1,8 @@
-﻿
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import './App.css'
 
-const API_URL = 'http://127.0.0.1:8000'
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
+const IS_PRODUCTION = import.meta.env.PROD
 
 const initialCode = `password = 'demo12345'
 user_input = input("Enter expression: ")
@@ -185,7 +185,7 @@ function App() {
           <a className="nav-item active" href="#dashboard"><span>?</span> Dashboard</a>
           <a className="nav-item" href="#scanner"><span>?</span> Code Scanner</a>
           <a className="nav-item" href="#results"><span>?</span> Findings</a>
-          <a className="nav-item" href="#gitlab-review"><span>?</span> GitLab MR Review</a>
+          {!IS_PRODUCTION && <a className="nav-item" href="#gitlab-review"><span>?</span> GitLab MR Review</a>}
         </nav>
 
         <div className="sidebar-bottom">
@@ -224,25 +224,25 @@ function App() {
         <section className="stats-grid">
           <div className="stat-card">
             <div className="stat-top"><span>Total findings</span><span className="stat-icon purple">?</span></div>
-            <div className="stat-number">{serverStats ? serverStats.total_findings : 'â€”'}</div>
+            <div className="stat-number">{serverStats ? serverStats.total_findings : '—'}</div>
             <div className="stat-foot">Findings across saved scans</div>
           </div>
 
           <div className="stat-card">
             <div className="stat-top"><span>Critical</span><span className="stat-icon red">!</span></div>
-            <div className="stat-number">{serverStats ? serverStats.critical : 'â€”'}</div>
+            <div className="stat-number">{serverStats ? serverStats.critical : '—'}</div>
             <div className="stat-foot">Latest scan: critical findings</div>
           </div>
 
           <div className="stat-card">
             <div className="stat-top"><span>High severity</span><span className="stat-icon orange">?</span></div>
-            <div className="stat-number">{serverStats ? serverStats.high : 'â€”'}</div>
+            <div className="stat-number">{serverStats ? serverStats.high : '—'}</div>
             <div className="stat-foot">Latest scan: high findings</div>
           </div>
 
           <div className="stat-card">
             <div className="stat-top"><span>Medium severity</span><span className="stat-icon yellow">?</span></div>
-            <div className="stat-number">{serverStats ? serverStats.medium : 'â€”'}</div>
+            <div className="stat-number">{serverStats ? serverStats.medium : '—'}</div>
             <div className="stat-foot">Latest scan: medium findings</div>
           </div>
         </section>
@@ -281,7 +281,7 @@ function App() {
           </div>
 
           <div className="editor-footer">
-            <span>{code.split('\n').length} lines <span className="footer-separator">â€¢</span> {language.toUpperCase()}</span>
+            <span>{code.split('\n').length} lines <span className="footer-separator">•</span> {language.toUpperCase()}</span>
             <span>Rule-based security analysis</span>
           </div>
 
@@ -295,158 +295,159 @@ function App() {
           </div>
         </section>
 
-
-        <section className="panel" id="gitlab-review">
-          <div className="section-heading">
-            <div>
-              <div className="eyebrow">GITLAB INTEGRATION</div>
-              <h2>Merge Request Review</h2>
-              <p>Retrieve a GitLab Merge Request and run the SecureFlow review pipeline.</p>
-            </div>
-            <span className="engine-tag">API connected</span>
-          </div>
-
-          <div className="editor-toolbar">
-            <label htmlFor="mr-project">GitLab project path</label>
-            <input id="mr-project" value={mrProject}
-              onChange={(e) => setMrProject(e.target.value)}
-              placeholder="group/project" />
-          </div>
-
-          <div className="editor-toolbar">
-            <label htmlFor="mr-iid">Merge Request IID</label>
-            <input id="mr-iid" type="number" min="1" value={mrIid}
-              onChange={(e) => setMrIid(e.target.value)}
-              placeholder="286707" />
-          </div>
-
-          {mrError && <div className="error-message">? {mrError}</div>}
-
-          <div className="scan-actions">
-            <p>Configured rule-based prototype analysis.</p>
-            <button type="button" className="primary-button scan-button"
-              onClick={reviewMergeRequest} disabled={mrLoading}>
-              {mrLoading ? 'Reviewing...' : 'Analyze Merge Request'}
-            </button>
-          </div>
-
-          {mrReport && (
-            <div className="findings-list">
-              <article className="finding-card">
-                <div className="finding-content">
-                  <div className="eyebrow">CONSOLIDATED REVIEW</div>
-                  <h3>{mrReport.merge_request.title}</h3>
-                  <p>MR !{mrReport.merge_request.iid} ? {mrReport.merge_request.state} ? {mrReport.merge_request.author}</p>
-                  <p>
-                    <a href={mrReport.merge_request.web_url} target="_blank" rel="noreferrer">
-                      Open Merge Request on GitLab ?
-                    </a>
-                  </p>
-                  <div className="history-results">
-                    <span>{mrReport.change_summary.changed_files.length} changed files</span>
-                    <span>{mrReport.change_summary.added_lines} additions</span>
-                    <span>{mrReport.change_summary.removed_lines} deletions</span>
-                    <span>{mrReport.findings_summary.total_findings} findings</span>
-                  </div>
-                  <div className="recommendation">
-                    <strong>Review priority:</strong> {mrReport.review_priority}
-                  </div>
-                  <p>{mrReport.final_recommendation}</p>
-                </div>
-              </article>
-
-              <article className="finding-card">
-                <div className="finding-content">
-                  <h3>Analysis modules</h3>
-                  {Object.entries(mrReport.agent_status).map(([name, status]) => (
-                    <div className="history-row" key={name}>
-                      <span>{name.replaceAll('_', ' ')}</span>
-                      <span className="status-pill">{status}</span>
-                    </div>
-                  ))}
-                </div>
-              </article>
-
-              <article className="finding-card">
-                <div className="finding-content">
-                  <div className="eyebrow">ADAPTIVE MACHINE LEARNING</div>
-                  <h3>Adaptive AI Risk Assessment</h3>
-                  {(() => {
-                    const ml = mrReport.adaptive_ml_assessment
-                    const count = ml?.training_examples ?? 0
-                    const ready = ml?.model_status === 'trained_prototype'
-
-                    return (
-                      <>
-                        <div className="history-row">
-                          <span>Model</span>
-                          <span className="status-pill">River Adaptive Random Forest</span>
-                        </div>
-                        <div className="history-row">
-                          <span>Training examples</span>
-                          <strong>{count} / 30</strong>
-                        </div>
-                        <div className="history-row">
-                          <span>Model status</span>
-                          <span className="status-pill">
-                            {ready ? 'Trained prototype' : 'Training required'}
-                          </span>
-                        </div>
-                        {ready ? (
-                          <>
-                            <div className="history-row">
-                              <span>Predicted priority</span>
-                              <strong>{ml.prediction}</strong>
-                            </div>
-                            <div className="history-row">
-                              <span>Model confidence</span>
-                              <strong>
-                                {ml.confidence == null
-                                  ? 'Not available'
-                                  : `${(ml.confidence * 100).toFixed(1)}%`}
-                              </strong>
-                            </div>
-                          </>
-                        ) : (
-                          <p>
-                            {ml?.message ||
-                              'Human-reviewed examples are required before an ML prediction can be displayed.'}
-                          </p>
-                        )}
-                        <p>
-                          This model learns from human-reviewed merge requests.
-                          Its output is decision support, not a replacement for
-                          maintainer review.
-                        </p>
-                      </>
-                    )
-                  })()}
-                </div>
-              </article>
-
-              <article className="finding-card">
-                <div className="finding-content">
-                  <h3>Configured check findings</h3>
-                  {mrReport.findings_summary.findings.length === 0 ? (
-                    <p>No matches from configured checks. This does not guarantee security.</p>
-                  ) : (
-                    mrReport.findings_summary.findings.map((finding, index) => (
-                      <div key={index}>
-                        <strong>{finding.title || finding.rule_id || 'Finding'}</strong>
-                        <p>{finding.description || finding.message || 'Review this finding.'}</p>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </article>
-
-              <div className="disclaimer">
-                Rule-based prototype analysis only. Priority is not a validated risk score.
-                A human maintainer must make the final decision.
+        {!IS_PRODUCTION && (
+          <section className="panel" id="gitlab-review">
+            <div className="section-heading">
+              <div>
+                <div className="eyebrow">GITLAB INTEGRATION</div>
+                <h2>Merge Request Review</h2>
+                <p>Retrieve a GitLab Merge Request and run the SecureFlow review pipeline.</p>
               </div>
+              <span className="engine-tag">API connected</span>
             </div>
-          )}
-        </section>
+
+            <div className="editor-toolbar">
+              <label htmlFor="mr-project">GitLab project path</label>
+              <input id="mr-project" value={mrProject}
+                onChange={(e) => setMrProject(e.target.value)}
+                placeholder="group/project" />
+            </div>
+
+            <div className="editor-toolbar">
+              <label htmlFor="mr-iid">Merge Request IID</label>
+              <input id="mr-iid" type="number" min="1" value={mrIid}
+                onChange={(e) => setMrIid(e.target.value)}
+                placeholder="286707" />
+            </div>
+
+            {mrError && <div className="error-message">? {mrError}</div>}
+
+            <div className="scan-actions">
+              <p>Configured rule-based prototype analysis.</p>
+              <button type="button" className="primary-button scan-button"
+                onClick={reviewMergeRequest} disabled={mrLoading}>
+                {mrLoading ? 'Reviewing...' : 'Analyze Merge Request'}
+              </button>
+            </div>
+
+            {mrReport && (
+              <div className="findings-list">
+                <article className="finding-card">
+                  <div className="finding-content">
+                    <div className="eyebrow">CONSOLIDATED REVIEW</div>
+                    <h3>{mrReport.merge_request.title}</h3>
+                    <p>MR !{mrReport.merge_request.iid} ? {mrReport.merge_request.state} ? {mrReport.merge_request.author}</p>
+                    <p>
+                      <a href={mrReport.merge_request.web_url} target="_blank" rel="noreferrer">
+                        Open Merge Request on GitLab ?
+                      </a>
+                    </p>
+                    <div className="history-results">
+                      <span>{mrReport.change_summary.changed_files.length} changed files</span>
+                      <span>{mrReport.change_summary.added_lines} additions</span>
+                      <span>{mrReport.change_summary.removed_lines} deletions</span>
+                      <span>{mrReport.findings_summary.total_findings} findings</span>
+                    </div>
+                    <div className="recommendation">
+                      <strong>Review priority:</strong> {mrReport.review_priority}
+                    </div>
+                    <p>{mrReport.final_recommendation}</p>
+                  </div>
+                </article>
+
+                <article className="finding-card">
+                  <div className="finding-content">
+                    <h3>Analysis modules</h3>
+                    {Object.entries(mrReport.agent_status).map(([name, status]) => (
+                      <div className="history-row" key={name}>
+                        <span>{name.replaceAll('_', ' ')}</span>
+                        <span className="status-pill">{status}</span>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+
+                <article className="finding-card">
+                  <div className="finding-content">
+                    <div className="eyebrow">ADAPTIVE MACHINE LEARNING</div>
+                    <h3>Adaptive AI Risk Assessment</h3>
+                    {(() => {
+                      const ml = mrReport.adaptive_ml_assessment
+                      const count = ml?.training_examples ?? 0
+                      const ready = ml?.model_status === 'trained_prototype'
+
+                      return (
+                        <>
+                          <div className="history-row">
+                            <span>Model</span>
+                            <span className="status-pill">River Adaptive Random Forest</span>
+                          </div>
+                          <div className="history-row">
+                            <span>Training examples</span>
+                            <strong>{count} / 30</strong>
+                          </div>
+                          <div className="history-row">
+                            <span>Model status</span>
+                            <span className="status-pill">
+                              {ready ? 'Trained prototype' : 'Training required'}
+                            </span>
+                          </div>
+                          {ready ? (
+                            <>
+                              <div className="history-row">
+                                <span>Predicted priority</span>
+                                <strong>{ml.prediction}</strong>
+                              </div>
+                              <div className="history-row">
+                                <span>Model confidence</span>
+                                <strong>
+                                  {ml.confidence == null
+                                    ? 'Not available'
+                                    : `${(ml.confidence * 100).toFixed(1)}%`}
+                                </strong>
+                              </div>
+                            </>
+                          ) : (
+                            <p>
+                              {ml?.message ||
+                                'Human-reviewed examples are required before an ML prediction can be displayed.'}
+                            </p>
+                          )}
+                          <p>
+                            This model learns from human-reviewed merge requests.
+                            Its output is decision support, not a replacement for
+                            maintainer review.
+                          </p>
+                        </>
+                      )
+                    })()}
+                  </div>
+                </article>
+
+                <article className="finding-card">
+                  <div className="finding-content">
+                    <h3>Configured check findings</h3>
+                    {mrReport.findings_summary.findings.length === 0 ? (
+                      <p>No matches from configured checks. This does not guarantee security.</p>
+                    ) : (
+                      mrReport.findings_summary.findings.map((finding, index) => (
+                        <div key={index}>
+                          <strong>{finding.title || finding.rule_id || 'Finding'}</strong>
+                          <p>{finding.description || finding.message || 'Review this finding.'}</p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </article>
+
+                <div className="disclaimer">
+                  Rule-based prototype analysis only. Priority is not a validated risk score.
+                  A human maintainer must make the final decision.
+                </div>
+              </div>
+            )}
+          </section>
+        )}
 
         <section className="results-section panel" id="results">
           <div className="section-heading results-heading">
@@ -559,7 +560,7 @@ function App() {
                 <div className="eyebrow">SAVED SCAN REPORT</div>
                 <h2>Scan #{selectedScan.scan.id} Details</h2>
                 <p>
-                  {selectedScan.scan.language.toUpperCase()} Â· {selectedScan.scan.scanned_at}
+                  {selectedScan.scan.language.toUpperCase()} · {selectedScan.scan.scanned_at}
                 </p>
               </div>
 
@@ -568,7 +569,7 @@ function App() {
                 className="view-details-btn"
                 onClick={closeScanDetails}
               >
-                Close Ã—
+                Close ×
               </button>
             </div>
 
@@ -622,7 +623,7 @@ function App() {
         )}
 
         <footer className="footer">
-          <span>Â© 2026 SECUREFLOW AI</span>
+          <span>© 2026 SECUREFLOW AI</span>
           <span>Built for safer code reviews.</span>
         </footer>
       </main>

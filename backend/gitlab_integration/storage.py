@@ -4,7 +4,16 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 
-DB_PATH = Path(__file__).resolve().parent / "gitlab_mrs.db"
+import os
+
+DB_PATH = Path(
+    os.getenv(
+        "SECUREFLOW_GITLAB_DB_PATH",
+        str(Path(__file__).resolve().parent / "gitlab_mrs.db")
+    )
+).resolve()
+
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
 def initialize_gitlab_database():

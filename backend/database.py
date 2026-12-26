@@ -1,7 +1,15 @@
-﻿import sqlite3
+﻿import os
+import sqlite3
 from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parent / "secureflow.db"
+DB_PATH = Path(
+    os.getenv(
+        "SECUREFLOW_DB_PATH",
+        str(Path(__file__).resolve().parent / "secureflow.db")
+    )
+).resolve()
+
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
 def get_connection():
